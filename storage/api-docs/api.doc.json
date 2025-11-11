@@ -3,7 +3,7 @@
   "info": {
     "title": "OMPAY API",
     "version": "1.0.0",
-    "description": "Documentation de l'API OMPAY"
+    "description": "Documentation de l'API OMPAY - Plateforme de gestion des comptes et transactions"
   },
   "servers": [
     {
@@ -15,21 +15,199 @@
       "description": "Production"
     }
   ],
+  "components": {
+    "securitySchemes": {
+      "sanctum": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "token",
+        "description": "Laravel Sanctum Bearer Token"
+      }
+    }
+  },
+  "security": [
+    {
+      "sanctum": []
+    }
+  ],
   "paths": {
-    "/": {
-      "get": {
-        "tags": ["Default"],
-        "summary": "Root endpoint",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
+    "/api/accounts": {
+      "post": {
+        "tags": ["Accounts"],
+        "summary": "Créer un nouveau compte",
+        "description": "Créer un nouveau compte bancaire pour l'utilisateur authentifié",
+        "security": [
+          {
+            "sanctum": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Données du compte à créer",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["account_number", "account_type", "currency"],
+                "properties": {
+                  "account_number": {
+                    "type": "string",
+                    "description": "Numéro de compte unique",
+                    "example": "ACC001234567"
+                  },
+                  "account_type": {
+                    "type": "string",
+                    "enum": ["savings", "checking"],
+                    "description": "Type de compte",
+                    "example": "savings"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": ["USD", "EUR", "XOF"],
+                    "description": "Devise du compte",
+                    "example": "USD"
+                  },
+                  "balance": {
+                    "type": "number",
+                    "format": "float",
+                    "description": "Solde initial",
+                    "example": 1000.00
+                  }
                 }
               }
             }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Compte créé avec succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "ID du compte",
+                      "example": "uuid-1234"
+                    },
+                    "account_number": {
+                      "type": "string",
+                      "example": "ACC001234567"
+                    },
+                    "account_type": {
+                      "type": "string",
+                      "example": "savings"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "example": "USD"
+                    },
+                    "balance": {
+                      "type": "number",
+                      "format": "float",
+                      "example": 1000.00
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "example": "2025-11-11T10:30:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Erreur lors de la création du compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Account number must be unique"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/transactions": {
+      "get": {
+        "tags": ["Transactions"],
+        "summary": "Lister les transactions de l'utilisateur",
+        "description": "Récupérer la liste de toutes les transactions associées à l'utilisateur authentifié",
+        "security": [
+          {
+            "sanctum": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste des transactions récupérée avec succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "ID de la transaction",
+                        "example": "uuid-5678"
+                      },
+                      "from_account_id": {
+                        "type": "string",
+                        "description": "ID du compte source",
+                        "example": "uuid-1234"
+                      },
+                      "to_account_id": {
+                        "type": "string",
+                        "description": "ID du compte destination",
+                        "example": "uuid-9999"
+                      },
+                      "amount": {
+                        "type": "number",
+                        "format": "float",
+                        "description": "Montant de la transaction",
+                        "example": 150.50
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": ["transfer", "payment"],
+                        "description": "Type de transaction",
+                        "example": "transfer"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": ["pending", "completed", "failed"],
+                        "description": "Statut de la transaction",
+                        "example": "completed"
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "Description de la transaction",
+                        "example": "Paiement facture électricité"
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-11-10T15:45:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié - Token Bearer requis"
           }
         }
       }
