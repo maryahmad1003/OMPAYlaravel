@@ -1,0 +1,38 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "OMPAY API",
+    "version": "1.0.0",
+    "description": "Documentation de l'API OMPAY"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8000/",
+      "description": "Local"
+    },
+    {
+      "url": "https://ompaylaravel-1.onrender.com/",
+      "description": "Production"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "tags": ["Default"],
+        "summary": "Root endpoint",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
